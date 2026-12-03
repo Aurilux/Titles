@@ -8,19 +8,14 @@ buildscript {
     }
     dependencies {
         classpath group: "net.minecraftforge.gradle", name: "ForgeGradle", version: "6.0+", changing: true
-        classpath 'gradle.plugin.com.matthewprenger:CurseGradle:1.4.0'
     }
 }
 
 plugins {
     id "java-library"
-    id "com.modrinth.minotaur" version "2.+"
+    id "me.modmuss50.mod-publish-plugin" version "2.2.1"
 }
-
-// Normally this would be added to the plugins block above, but since ForgeGradle is constantly changing, and the
-// plugin block requires you to specify a version, this allows gradle to get the most up-to-date version.
 apply plugin: "net.minecraftforge.gradle"
-apply plugin: "com.matthewprenger.cursegradle"
 apply plugin: "idea"
 
 // Exclude folders whenever the idea module updates, such as during a gradle re-import.
@@ -192,26 +187,24 @@ build.dependsOn updateJson
 
 // Just like the minecraft profile variables above (in the minecraft.runs section), the apiKey should be stored in your
 // 'gradle.properties' file inside your gradle user home.
-curseforge {
-    project {
-        apiKey = findProperty('curse_key') ?: 0
-        id = "${curse_id}"
-        releaseType = "release"
-        changelogType = 'markdown'
-        changelog = file('changelog.txt')
-        addArtifact(srcJar)
-        addArtifact(apiJar)
-        addGameVersion "${minecraft_version}"
-    }
-}
-
-modrinth {
-    token = findProperty('modrinth_token') ?: 0
-    projectId = "${modrinth_id}"
-    versionName = "${archivesBaseName} ${version}";
-    versionNumber = version
-    uploadFile = jar
+publishMods {
     changelog = file('changelog.txt').text
-    additionalFiles = [srcJar, apiJar]
-    gameVersions = ["${minecraft_version}"]
+    version = project.version
+    modLoaders.add("forge")
+    type = STABLE
+    file = jar.archiveFile
+    additionalFiles.from(srcJar, apiJar)
+
+    curseforge {
+        projectId = "${curse_id}"
+        accessToken = providers.environmentVariable("curse_key")
+        client = true
+        server = true
+    }
+
+    modrinth {
+        projectId = "${modrinth_id}"
+        accessToken = providers.environmentVariable("modrinth_token")
+        minecraftVersions.add("${minecraft_version}")
+    }
 }

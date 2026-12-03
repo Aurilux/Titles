@@ -1,3 +1,7 @@
+## 1.20.1 - 3.8.5
+- Fixed an NPE caused by a map.clear() call on a map of maps, with solution suggested by Demaniri on Github. Fixes #48.
+- Had to update the build.gradle with a replacement of CurseGradle to publish mods.
+
 ## 1.20.1 - 3.8.4
 - Got the "addtype" and "removetype" commands working how I intended.
 - Fixed a Botania template title looking for the wrong resource. Fixes #43.
