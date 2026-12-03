@@ -43,8 +43,8 @@ public class TitleManager {
     public static Map<ResourceLocation, Title> getTitlesOfType(Title.AwardType... awardType) {
         Map<Title.AwardType, Map<ResourceLocation, Title>> temp = TitleRegistry.get().getTitles();
         Map<Title.AwardType, Map<ResourceLocation, Title>> holder = new HashMap<>();
-        for (Title.AwardType t : awardType) {
-            holder.put(t, temp.get(t));
+        for (Title.AwardType a : awardType) {
+            holder.put(a, temp.getOrDefault(a, Map.of()));
         }
         return flatten(holder);
     }

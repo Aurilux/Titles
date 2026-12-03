@@ -56,6 +56,7 @@ public class TitleRegistry extends SimpleJsonResourceReloadListener {
     @Override
     protected void apply(Map<ResourceLocation, JsonElement> dataFromMods, ResourceManager resourceManagerIn, ProfilerFiller profilerIn) {
         profilerIn.push("titleLoader");
+        titles.values().forEach(Map::clear);
 
         // Filter the data so that we don't add titles from templates if the mod either doesn't exist or has native titles.
         Map<ResourceLocation, JsonElement> filteredData = dataFromMods.entrySet().stream().filter(e -> {
@@ -161,7 +162,7 @@ public class TitleRegistry extends SimpleJsonResourceReloadListener {
 
     @OnlyIn(Dist.CLIENT)
     public void processServerData(PacketSyncDatapack msg) {
-        titles.clear();
+        titles.values().forEach(Map::clear);
         for (Map.Entry<ResourceLocation, Title> entry : msg.getAllLoadedTitles().entrySet()) {
             var res = entry.getKey();
             var title = entry.getValue();
