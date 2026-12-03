@@ -7,16 +7,16 @@ buildscript {
         mavenCentral()
     }
     dependencies {
-        classpath group: "net.minecraftforge.gradle", name: "ForgeGradle", version: "6.0+", changing: true
+        classpath "net.minecraftforge.gradle:ForgeGradle:6.0+"
     }
 }
 
 plugins {
+    id "idea"
     id "java-library"
     id "me.modmuss50.mod-publish-plugin" version "2.2.1"
 }
 apply plugin: "net.minecraftforge.gradle"
-apply plugin: "idea"
 
 // Exclude folders whenever the idea module updates, such as during a gradle re-import.
 idea {
@@ -151,12 +151,12 @@ tasks.named('jar', Jar).configure {
     }
 }
 
-task srcJar(type: Jar) {
+tasks.register('srcJar', Jar) {
     from(sourceSets.main.java)
     setArchiveClassifier('sources')
 }
 
-task apiJar(type: Jar) {
+tasks.register('apiJar', Jar) {
     // Remove sources from the api jar when MinecraftForge/ForgeGradle#369 is fixed
     from(sourceSets.main.allJava)
     from(sourceSets.main.output)
@@ -168,7 +168,7 @@ artifacts {
     archives srcJar, apiJar
 }
 
-task updateJson {
+tasks.register('updateJson') {
     doLast {
         def updateJsonFile = file('update.json')
         def updateJson = new JsonSlurper().parse(updateJsonFile) as Map
@@ -197,14 +197,15 @@ publishMods {
 
     curseforge {
         projectId = "${curse_id}"
-        accessToken = providers.environmentVariable("curse_key")
+        accessToken = providers.gradleProperty("CURSE_TOKEN")
+        minecraftVersions.add("${minecraft_version}")
         client = true
         server = true
     }
 
     modrinth {
         projectId = "${modrinth_id}"
-        accessToken = providers.environmentVariable("modrinth_token")
+        accessToken = providers.gradleProperty("MODRINTH_TOKEN")
         minecraftVersions.add("${minecraft_version}")
     }
 }
