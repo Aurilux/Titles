@@ -59,17 +59,11 @@ repositories {
 
 dependencies {
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
-
-    repos.each { n, l ->
-        compileOnly fg.deobf(l.lib + ":api")
-        runtimeOnly fg.deobf(l.lib)
-    }
 }
 
 minecraft {
     mappings channel: "official", version: minecraft_version
     accessTransformer = file('src/main/resources/META-INF/accesstransformer.cfg')
-    copyIdeResources = true
 
     runs {
         configureEach {
@@ -199,6 +193,7 @@ publishMods {
         projectId = "${curse_id}"
         accessToken = providers.gradleProperty("CURSE_TOKEN")
         minecraftVersions.add("${minecraft_version}")
+        javaVersions.add(JavaVersion.VERSION_17)
         client = true
         server = true
     }
