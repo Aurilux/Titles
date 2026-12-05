@@ -112,7 +112,7 @@ public class ClientEventHandler {
         }
         else {
             for (String modId : modList) {
-                ResourceLocation testKey = new ResourceLocation(modId + ":" + String.join("/", keyParts));
+                ResourceLocation testKey = ResourceLocation.parse(modId + ":" + String.join("/", keyParts));
                 if (TitleManager.getTitlesOfType(Title.AwardType.ADVANCEMENT).containsKey(testKey)) {
                     titleString = testKey.toString();
                     break;

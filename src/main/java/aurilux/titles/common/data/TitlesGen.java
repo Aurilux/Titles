@@ -237,7 +237,7 @@ public class TitlesGen extends TitleProvider {
 
     private Title.Builder genWithName(Title.Builder builder, String name, boolean variant, boolean flavor) {
         var defaultDisplay = String.format("title.%s.%s", builder.getModId(), convertToLang(name));
-        builder.id(new ResourceLocation(builder.getModId(), name))
+        builder.id(ResourceLocation.fromNamespaceAndPath(builder.getModId(), name))
                 .defaultDisplay(defaultDisplay);
 
         if (variant) {

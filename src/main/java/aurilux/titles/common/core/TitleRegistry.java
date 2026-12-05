@@ -141,7 +141,7 @@ public class TitleRegistry extends SimpleJsonResourceReloadListener {
             String possibleModId = path.substring(1, slashIndex);
             if (!modsWithTitles.contains(possibleModId)) {
                 String trimmedPath = path.substring(slashIndex + 1);
-                return new ResourceLocation(possibleModId, trimmedPath);
+                return ResourceLocation.fromNamespaceAndPath(possibleModId, trimmedPath);
             }
         }
         return location;

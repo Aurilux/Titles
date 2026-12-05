@@ -74,7 +74,7 @@ public class TitleManager {
     }
 
     public static Title getTitle(String id) {
-        return getTitle(new ResourceLocation(id));
+        return getTitle(ResourceLocation.parse(id));
     }
 
     public static Title getTitle(ResourceLocation id) {

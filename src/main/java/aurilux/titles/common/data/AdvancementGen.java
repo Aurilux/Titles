@@ -40,7 +40,7 @@ public class AdvancementGen extends ForgeAdvancementProvider {
                 .display(new DisplayInfo(new ItemStack(ModItems.TITLE_SCROLL_COMMON.get()),
                         Component.translatable("itemGroup.titles"),
                         Component.translatable("advancement.titles.root.desc"),
-                        new ResourceLocation("minecraft:textures/gui/advancements/backgrounds/stone.png"), FrameType.TASK, false, false, false))
+                        ResourceLocation.parse("minecraft:textures/gui/advancements/backgrounds/stone.png"), FrameType.TASK, false, false, false))
                 .addCriterion("crafting_table", InventoryChangeTrigger.TriggerInstance.hasItems(
                         ItemPredicate.Builder.item().of(Items.CRAFTING_TABLE).build()
                 ))

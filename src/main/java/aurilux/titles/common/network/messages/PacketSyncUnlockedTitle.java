@@ -21,7 +21,7 @@ public class PacketSyncUnlockedTitle {
     }
 
     public static PacketSyncUnlockedTitle decode(FriendlyByteBuf buf) {
-        return new PacketSyncUnlockedTitle(new ResourceLocation(buf.readUtf()));
+        return new PacketSyncUnlockedTitle(ResourceLocation.parse(buf.readUtf()));
     }
 
     public static void handle(PacketSyncUnlockedTitle msg, Supplier<NetworkEvent.Context> ctx) {

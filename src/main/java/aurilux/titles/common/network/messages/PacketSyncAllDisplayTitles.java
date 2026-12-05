@@ -33,7 +33,7 @@ public class PacketSyncAllDisplayTitles {
         int size = buf.readInt();
         for (int i = 0; i < size; i++) {
             map.put(UUID.fromString(buf.readUtf()),
-                    new ResourceLocation(buf.readUtf()));
+                    ResourceLocation.parse(buf.readUtf()));
         }
         return new PacketSyncAllDisplayTitles(map);
     }

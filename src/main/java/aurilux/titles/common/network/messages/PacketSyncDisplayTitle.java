@@ -31,7 +31,7 @@ public class PacketSyncDisplayTitle {
     public static PacketSyncDisplayTitle decode(FriendlyByteBuf buf) {
         UUID uuid = UUID.fromString(buf.readUtf());
         String titleKey = buf.readUtf();
-        return new PacketSyncDisplayTitle(uuid, new ResourceLocation(titleKey));
+        return new PacketSyncDisplayTitle(uuid, ResourceLocation.parse(titleKey));
     }
 
     public static void handle(PacketSyncDisplayTitle msg, Supplier<NetworkEvent.Context> ctx) {

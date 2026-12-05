@@ -40,7 +40,7 @@ public class PacketSyncDatapack {
         int testInt = buf.readInt();
         for (int i = 0; i < testInt; i++) {
             String test = buf.readUtf();
-            ResourceLocation res = new ResourceLocation(test);
+            ResourceLocation res = ResourceLocation.parse(test);
             String test2 = buf.readUtf();
             temp.put(res, Title.Builder.deserialize(GsonHelper.parse(test2)).build());
         }

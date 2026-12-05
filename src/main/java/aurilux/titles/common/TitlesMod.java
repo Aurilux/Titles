@@ -89,6 +89,6 @@ public class TitlesMod {
 
     @Contract("_ -> new")
     public static @NotNull ResourceLocation prefix(String path) {
-        return new ResourceLocation(TitlesMod.MOD_ID, path);
+        return ResourceLocation.fromNamespaceAndPath(TitlesMod.MOD_ID, path);
     }
 }
