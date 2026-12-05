@@ -16,8 +16,6 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.server.command.EnumArgument;
 
-import java.util.*;
-
 public class CommandAddRemoveType {
     private enum CommandType {
         addtype,
