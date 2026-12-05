@@ -64,6 +64,7 @@ dependencies {
 minecraft {
     mappings channel: "official", version: minecraft_version
     accessTransformer = file('src/main/resources/META-INF/accesstransformer.cfg')
+    copyIdeResources = true
 
     runs {
         configureEach {
@@ -143,6 +144,8 @@ tasks.named('jar', Jar).configure {
                 "Implementation-Timestamp": new Date().format("yyyy-MM-dd'T'HH:mm:ssZ")
         ])
     }
+    // This is the preferred method to reobfuscate your jar file
+    finalizedBy 'reobfJar'
 }
 
 tasks.register('srcJar', Jar) {
@@ -187,7 +190,7 @@ publishMods {
     modLoaders.add("forge")
     type = STABLE
     file = jar.archiveFile
-    additionalFiles.from(srcJar, apiJar)
+    additionalFiles.from(srcJar.archiveFile, apiJar.archiveFile)
 
     curseforge {
         projectId = "${curse_id}"
