@@ -25,7 +25,7 @@ public class AdvancementEventHandler {
     @SubscribeEvent
     public static void onAdvancement(AdvancementEvent.AdvancementEarnEvent event) {
         var advancement = event.getAdvancement();
-        TitleManager.unlockTitle((ServerPlayer) event.getEntity(), advancement.getId());
+        TitleManager.unlockTitle((ServerPlayer) event.getEntity(), advancement.id());
     }
 
     @SubscribeEvent
@@ -128,7 +128,7 @@ public class AdvancementEventHandler {
     private static void grantCriterion(ServerPlayer player, String advancementId) {
         var advancements = player.getAdvancements();
         var manager = player.level().getServer().getAdvancements();
-        var advancement = manager.getAdvancement(TitlesMod.prefix(advancementId));
+        var advancement = manager.get(TitlesMod.prefix(advancementId));
         if(advancement != null) {
             advancements.award(advancement, "code_triggered");
         }

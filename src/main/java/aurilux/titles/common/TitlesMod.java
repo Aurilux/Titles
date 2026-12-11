@@ -72,7 +72,7 @@ public class TitlesMod {
 
         gen.addProvider(event.includeServer(), new TitlesGen(packoutput));
         gen.addProvider(event.includeServer(), new AdvancementGen(packoutput, lookup, fileHelper));
-        gen.addProvider(event.includeServer(), new RecipeGen(packoutput));
+        gen.addProvider(event.includeServer(), new RecipeGen(packoutput, lookup));
         gen.addProvider(event.includeServer(), new TagGen.BlockTags(packoutput, lookup, fileHelper));
     }
 

@@ -30,8 +30,8 @@ public class ItemTitleScroll extends Item {
         AtomicBoolean unlockedTitle = new AtomicBoolean(false);
         TitleManager.doIfPresent(serverPlayer, cap -> {
             List<Title> possibleLoot = TitleManager.getTitlesOfType(Title.AwardType.LOOT).values().stream()
-                    .filter(t -> t.getRarity().equals(this.getRarity(itemStack)) && !cap.getObtainedTitles().contains(t)).toList();
-            if (possibleLoot.size() > 0) {
+                    .filter(t -> t.getRarity().equals(itemStack.getRarity()) && !cap.getObtainedTitles().contains(t)).toList();
+            if (!possibleLoot.isEmpty()) {
                 Title newTitle = possibleLoot.get(world.random.nextInt(possibleLoot.size()));
                 TitleManager.unlockTitle((ServerPlayer) player, newTitle.getID());
                 serverPlayer.sendSystemMessage(Component.translatable("chat.scroll.success",

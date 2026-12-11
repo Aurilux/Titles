@@ -139,7 +139,7 @@ public class TitleSelectionScreen extends Screen {
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
         // Renders the background tint
-        renderBackground(graphics);
+        renderBackground(graphics, mouseX, mouseY, partialTicks);
         graphics.blit(bgTexture, guiLeft, guiTop, 0, 0, xSize, ySize, 512, 512);
         // Renders all the buttons (and the search bar since I added it with 'addButton')
         super.render(graphics, mouseX, mouseY, partialTicks);
@@ -170,7 +170,7 @@ public class TitleSelectionScreen extends Screen {
 
     @Override
     public void tick() {
-        search.tick();
+        //search.tick();
         super.tick();
     }
 

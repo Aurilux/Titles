@@ -8,11 +8,10 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.event.network.CustomPayloadEvent;
 import net.minecraftforge.fml.DistExecutor;
-import net.minecraftforge.network.NetworkEvent;
 
 import java.util.UUID;
-import java.util.function.Supplier;
 
 public class PacketSyncDisplayTitle {
     private final UUID playerUUID;
@@ -34,9 +33,9 @@ public class PacketSyncDisplayTitle {
         return new PacketSyncDisplayTitle(uuid, ResourceLocation.parse(titleKey));
     }
 
-    public static void handle(PacketSyncDisplayTitle msg, Supplier<NetworkEvent.Context> ctx) {
-        ctx.get().enqueueWork(() -> {
-            if (ctx.get().getDirection().getReceptionSide().isServer()) {
+    public static void handle(PacketSyncDisplayTitle msg, CustomPayloadEvent.Context ctx) {
+        ctx.enqueueWork(() -> {
+            if (ctx.isServerSide()) {
                 Player player = ServerOnlyMethods.getPlayerByUUID(msg.playerUUID);
                 TitleManager.setDisplayTitle(player, msg.displayTitle);
                 TitlesNetwork.toAll(new PacketSyncDisplayTitle(msg.playerUUID, msg.displayTitle));
@@ -45,7 +44,7 @@ public class PacketSyncDisplayTitle {
                 DistExecutor.safeRunWhenOn(Dist.CLIENT, () -> Handler.handleClient(msg));
             }
         });
-        ctx.get().setPacketHandled(true);
+        ctx.setPacketHandled(true);
     }
 
     public static class Handler {

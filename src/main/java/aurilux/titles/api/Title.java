@@ -51,7 +51,7 @@ public class Title {
 
     private MutableComponent createComponent(String lang) {
         return Component.translatable(lang)
-                .withStyle(getRarity().equals(Rarity.COMMON) ? ChatFormatting.GRAY : getRarity().color);
+                .withStyle(getRarity().equals(Rarity.COMMON) ? ChatFormatting.GRAY : getRarity().color());
     }
 
     public AwardType getType() {

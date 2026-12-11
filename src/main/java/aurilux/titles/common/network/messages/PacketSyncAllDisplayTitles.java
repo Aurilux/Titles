@@ -6,12 +6,11 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.network.NetworkEvent;
+import net.minecraftforge.event.network.CustomPayloadEvent;
 
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
-import java.util.function.Supplier;
 
 public class PacketSyncAllDisplayTitles {
     private final Map<UUID, ResourceLocation> playerDisplayTitles;
@@ -38,8 +37,8 @@ public class PacketSyncAllDisplayTitles {
         return new PacketSyncAllDisplayTitles(map);
     }
 
-    public static void handle(PacketSyncAllDisplayTitles msg, Supplier<NetworkEvent.Context> ctx) {
-        ctx.get().enqueueWork(new Runnable() {
+    public static void handle(PacketSyncAllDisplayTitles msg, CustomPayloadEvent.Context ctx) {
+        ctx.enqueueWork(new Runnable() {
             // Have to use anon class instead of lambda or else we'll get classloading issues
             @Override
             public void run() {
@@ -52,6 +51,6 @@ public class PacketSyncAllDisplayTitles {
                 }
             }
         });
-        ctx.get().setPacketHandled(true);
+        ctx.setPacketHandled(true);
     }
 }

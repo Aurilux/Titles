@@ -26,11 +26,7 @@ import java.util.stream.Collectors;
 @Mod.EventBusSubscriber(modid = TitlesMod.MOD_ID, value = Dist.CLIENT)
 public class ClientEventHandler {
     @SubscribeEvent
-    public static void onClientTick(final TickEvent.ClientTickEvent event) {
-        if (event.phase != TickEvent.Phase.END) {
-            return;
-        }
-
+    public static void onClientTick(final TickEvent.ClientTickEvent.Post event) {
         if (Keybinds.openTitleSelection.consumeClick()) {
             Player player = Minecraft.getInstance().player;
             if (player != null) {

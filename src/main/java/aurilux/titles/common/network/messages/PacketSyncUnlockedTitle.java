@@ -5,9 +5,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.network.NetworkEvent;
-
-import java.util.function.Supplier;
+import net.minecraftforge.event.network.CustomPayloadEvent;
 
 public class PacketSyncUnlockedTitle {
     private final ResourceLocation titleKey;
@@ -24,8 +22,8 @@ public class PacketSyncUnlockedTitle {
         return new PacketSyncUnlockedTitle(ResourceLocation.parse(buf.readUtf()));
     }
 
-    public static void handle(PacketSyncUnlockedTitle msg, Supplier<NetworkEvent.Context> ctx) {
-        ctx.get().enqueueWork(new Runnable() {
+    public static void handle(PacketSyncUnlockedTitle msg, CustomPayloadEvent.Context ctx) {
+        ctx.enqueueWork(new Runnable() {
             // Have to use anon class instead of lambda or else we'll get classloading issues
             @Override
             public void run() {
@@ -36,6 +34,6 @@ public class PacketSyncUnlockedTitle {
                 }
             }
         });
-        ctx.get().setPacketHandled(true);
+        ctx.setPacketHandled(true);
     }
 }

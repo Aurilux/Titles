@@ -2,9 +2,7 @@ package aurilux.titles.common.data;
 
 import aurilux.titles.common.TitlesMod;
 import aurilux.titles.common.init.ModItems;
-import net.minecraft.advancements.Advancement;
-import net.minecraft.advancements.DisplayInfo;
-import net.minecraft.advancements.FrameType;
+import net.minecraft.advancements.*;
 import net.minecraft.advancements.critereon.*;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
@@ -19,6 +17,7 @@ import net.minecraftforge.common.data.ExistingFileHelper;
 import net.minecraftforge.common.data.ForgeAdvancementProvider;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 
@@ -27,7 +26,7 @@ public class AdvancementGen extends ForgeAdvancementProvider {
         super(output, registries, existingFileHelper, List.of(AdvancementGen::titlesAdvancements));
     }
 
-    private static DisplayInfo simpleDisplay(ItemLike icon, String name, FrameType frameType) {
+    private static DisplayInfo simpleDisplay(ItemLike icon, String name, AdvancementType frameType) {
         String domain = "advancement.titles.";
         return new DisplayInfo(new ItemStack(icon.asItem()),
                 Component.translatable(domain + name),
@@ -35,59 +34,60 @@ public class AdvancementGen extends ForgeAdvancementProvider {
                 null, frameType, true, true, false);
     }
 
-    private static void titlesAdvancements(HolderLookup.Provider lookup, Consumer<Advancement> consumer, ExistingFileHelper existingFileHelper) {
-        Advancement root = Advancement.Builder.advancement()
+    private static void titlesAdvancements(HolderLookup.Provider lookup, Consumer<AdvancementHolder> consumer, ExistingFileHelper existingFileHelper) {
+        AdvancementHolder root = Advancement.Builder.advancement()
                 .display(new DisplayInfo(new ItemStack(ModItems.TITLE_SCROLL_COMMON.get()),
                         Component.translatable("itemGroup.titles"),
                         Component.translatable("advancement.titles.root.desc"),
-                        ResourceLocation.parse("minecraft:textures/gui/advancements/backgrounds/stone.png"), FrameType.TASK, false, false, false))
+                        Optional.of(ResourceLocation.parse("minecraft:textures/gui/advancements/backgrounds/stone.png")),
+                        AdvancementType.TASK, false, false, false))
                 .addCriterion("crafting_table", InventoryChangeTrigger.TriggerInstance.hasItems(
                         ItemPredicate.Builder.item().of(Items.CRAFTING_TABLE).build()
                 ))
                 .save(consumer, TitlesMod.prefix("root").toString());
 
         Advancement.Builder.advancement()
-                .display(simpleDisplay(Items.OAK_BOAT, "captain", FrameType.TASK))
+                .display(simpleDisplay(Items.OAK_BOAT, "captain", AdvancementType.TASK))
                 .parent(root)
-                .addCriterion("code_triggered", new ImpossibleTrigger.TriggerInstance())
+                .addCriterion("code_triggered", CriteriaTriggers.IMPOSSIBLE.createCriterion(new ImpossibleTrigger.TriggerInstance()))
                 .save(consumer, TitlesMod.prefix("captain").toString());
 
         Advancement.Builder.advancement()
-                .display(simpleDisplay(Items.EGG, "chicken_chaser", FrameType.TASK))
+                .display(simpleDisplay(Items.EGG, "chicken_chaser", AdvancementType.TASK))
                 .parent(root)
                 .addCriterion("chicken_kill", KilledTrigger.TriggerInstance
                         .playerKilledEntity(EntityPredicate.Builder.entity().of(EntityType.CHICKEN)))
                 .save(consumer, TitlesMod.prefix("chicken_chaser").toString());
 
         Advancement.Builder.advancement()
-                .display(simpleDisplay(Items.POWDER_SNOW_BUCKET, "frigid", FrameType.TASK))
+                .display(simpleDisplay(Items.POWDER_SNOW_BUCKET, "frigid", AdvancementType.TASK))
                 .parent(root)
-                .addCriterion("code_triggered", new ImpossibleTrigger.TriggerInstance())
+                .addCriterion("code_triggered", CriteriaTriggers.IMPOSSIBLE.createCriterion(new ImpossibleTrigger.TriggerInstance()))
                 .save(consumer, TitlesMod.prefix("frigid").toString());
 
         Advancement.Builder.advancement()
-                .display(simpleDisplay(Items.CARVED_PUMPKIN, "melon_lord", FrameType.TASK))
+                .display(simpleDisplay(Items.CARVED_PUMPKIN, "melon_lord", AdvancementType.TASK))
                 .parent(root)
-                .addCriterion("code_triggered", new ImpossibleTrigger.TriggerInstance())
+                .addCriterion("code_triggered", CriteriaTriggers.IMPOSSIBLE.createCriterion(new ImpossibleTrigger.TriggerInstance()))
                 .save(consumer, TitlesMod.prefix("melon_lord").toString());
 
         Advancement.Builder.advancement()
-                .display(simpleDisplay(Items.DIAMOND_BLOCK, "opulent", FrameType.CHALLENGE))
+                .display(simpleDisplay(Items.DIAMOND_BLOCK, "opulent", AdvancementType.CHALLENGE))
                 .parent(root)
-                .addCriterion("code_triggered", new ImpossibleTrigger.TriggerInstance())
+                .addCriterion("code_triggered", CriteriaTriggers.IMPOSSIBLE.createCriterion(new ImpossibleTrigger.TriggerInstance()))
                 .save(consumer, TitlesMod.prefix("opulent").toString());
 
         Advancement.Builder.advancement()
-                .display(simpleDisplay(Items.ARROW, "pincushion", FrameType.GOAL))
+                .display(simpleDisplay(Items.ARROW, "pincushion", AdvancementType.GOAL))
                 .parent(root)
-                .addCriterion("code_triggered", new ImpossibleTrigger.TriggerInstance())
+                .addCriterion("code_triggered", CriteriaTriggers.IMPOSSIBLE.createCriterion(new ImpossibleTrigger.TriggerInstance()))
                 .save(consumer, TitlesMod.prefix("pincushion").toString());
 
         Advancement.Builder.advancement()
-                .display(simpleDisplay(Items.DEEPSLATE, "spelunker", FrameType.GOAL))
+                .display(simpleDisplay(Items.DEEPSLATE, "spelunker", AdvancementType.GOAL))
                 .parent(root)
                 .addCriterion("spelunking", PlayerTrigger.TriggerInstance.located(
-                        LocationPredicate.Builder.location().setDimension(Level.OVERWORLD).setY(MinMaxBounds.Doubles.atMost(0)).build()))
+                        LocationPredicate.Builder.location().setDimension(Level.OVERWORLD).setY(MinMaxBounds.Doubles.atMost(0))))
                 .save(consumer, TitlesMod.prefix("spelunker").toString());
     }
 }
