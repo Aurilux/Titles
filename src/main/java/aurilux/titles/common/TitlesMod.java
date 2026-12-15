@@ -10,19 +10,15 @@ import aurilux.titles.common.init.ModArgumentTypes;
 import aurilux.titles.common.init.ModCreativeTabs;
 import aurilux.titles.common.init.ModItems;
 import aurilux.titles.common.network.TitlesNetwork;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.capabilities.RegisterCapabilitiesEvent;
 import net.minecraftforge.data.event.GatherDataEvent;
 import net.minecraftforge.event.RegisterCommandsEvent;
-import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.config.ModConfig;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
-import net.minecraftforge.fml.event.lifecycle.FMLLoadCompleteEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
@@ -35,9 +31,9 @@ public class TitlesMod {
     public static final Logger LOG = LoggerFactory.getLogger(MOD_ID.toUpperCase());
     // public static final Rarity MYTHIC = Rarity.create("MYTHIC", ChatFormatting.GOLD);
 
-    public TitlesMod() {
-        ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, TitlesConfig.COMMON_SPEC);
-        var modBus = FMLJavaModLoadingContext.get().getModEventBus();
+    public TitlesMod(FMLJavaModLoadingContext context) {
+        context.registerConfig(ModConfig.Type.COMMON, TitlesConfig.COMMON_SPEC);
+        var modBus = context.getModEventBus();
         modBus.addListener(this::commonSetup);
         //modBus.addListener(this::clientSetup);
         modBus.addListener(this::gatherData);
@@ -75,7 +71,7 @@ public class TitlesMod {
 
         gen.addProvider(event.includeServer(), new TitlesGen(packoutput));
         gen.addProvider(event.includeServer(), new AdvancementGen(packoutput, lookup, fileHelper));
-        gen.addProvider(event.includeServer(), new RecipeGen(packoutput));
+        gen.addProvider(event.includeServer(), new RecipeGen(packoutput, lookup));
         gen.addProvider(event.includeServer(), new TagGen.BlockTags(packoutput, lookup, fileHelper));
     }
 
@@ -89,6 +85,6 @@ public class TitlesMod {
 
     @Contract("_ -> new")
     public static @NotNull ResourceLocation prefix(String path) {
-        return new ResourceLocation(TitlesMod.MOD_ID, path);
+        return ResourceLocation.fromNamespaceAndPath(TitlesMod.MOD_ID, path);
     }
 }

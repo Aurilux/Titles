@@ -17,16 +17,13 @@
     }
   },
   "display": {
-    "announce_to_chat": true,
     "description": {
       "translate": "advancement.titles.chicken_chaser.desc"
     },
-    "frame": "task",
-    "hidden": false,
     "icon": {
-      "item": "minecraft:egg"
+      "count": 1,
+      "id": "minecraft:egg"
     },
-    "show_toast": true,
     "title": {
       "translate": "advancement.titles.chicken_chaser"
     }

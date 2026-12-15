@@ -95,7 +95,7 @@ public class TitlesGen extends TitleProvider {
         subfolder = "_minecraft/husbandry/";
         genWithName(builder, subfolder + "breed_an_animal").setPrefix().save(consumer);
         genWithName(builder, subfolder + "fishy_business").setPrefix().save(consumer);
-        genWithName(builder, subfolder + "make_a_sign_glow").setPrefix().save(consumer);
+        genWithName(builder, subfolder + "make_a_sign_glow").save(consumer);
         genWithName(builder, subfolder + "obtain_sniffer_egg").save(consumer);
 
         builder.rarity(Rarity.RARE);
@@ -237,7 +237,7 @@ public class TitlesGen extends TitleProvider {
 
     private Title.Builder genWithName(Title.Builder builder, String name, boolean variant, boolean flavor) {
         var defaultDisplay = String.format("title.%s.%s", builder.getModId(), convertToLang(name));
-        builder.id(new ResourceLocation(builder.getModId(), name))
+        builder.id(ResourceLocation.fromNamespaceAndPath(builder.getModId(), name))
                 .defaultDisplay(defaultDisplay);
 
         if (variant) {

@@ -51,7 +51,7 @@ public class Title {
 
     private MutableComponent createComponent(String lang) {
         return Component.translatable(lang)
-                .withStyle(getRarity().equals(Rarity.COMMON) ? ChatFormatting.GRAY : getRarity().color);
+                .withStyle(getRarity().equals(Rarity.COMMON) ? ChatFormatting.GRAY : getRarity().color());
     }
 
     public AwardType getType() {
@@ -153,7 +153,7 @@ public class Title {
         }
 
         public static Builder deserialize(JsonObject json) {
-            var id = new ResourceLocation(GsonHelper.getAsString(json, "id"));
+            var id = ResourceLocation.parse(GsonHelper.getAsString(json, "id"));
             Title.Builder builder = Builder.create(id.getNamespace())
                     .type(AwardType.valueOf(GsonHelper.getAsString(json, "type").toUpperCase()))
                     .id(id)

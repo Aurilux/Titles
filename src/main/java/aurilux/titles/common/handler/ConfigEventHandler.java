@@ -2,15 +2,16 @@ package aurilux.titles.common.handler;
 
 import aurilux.titles.common.TitlesMod;
 import aurilux.titles.common.core.TitleManager;
-import aurilux.titles.common.core.TitlesConfig;
 import aurilux.titles.common.entity.merchant.villager.TitleForEmeraldsAndFragmentsTrade;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.npc.VillagerProfession;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.level.storage.loot.LootPool;
+import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.entries.LootPoolEntryContainer;
-import net.minecraft.world.level.storage.loot.entries.LootTableReference;
+import net.minecraft.world.level.storage.loot.entries.NestedLootTable;
 import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 import net.minecraftforge.event.LootTableLoadEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
@@ -40,8 +41,8 @@ public class ConfigEventHandler {
     }
 
     private static LootPool getInjectPool(String entryName) {
-        ResourceLocation table = TitlesMod.prefix("inject/" + entryName);
-        LootPoolEntryContainer.Builder<?> entry = LootTableReference.lootTableReference(table).setWeight(1);
+        ResourceKey<LootTable> table = ResourceKey.create(Registries.LOOT_TABLE, TitlesMod.prefix("inject/" + entryName));
+        LootPoolEntryContainer.Builder<?> entry = NestedLootTable.lootTableReference(table).setWeight(1);
         return LootPool.lootPool()
                 .add(entry)
                 .setBonusRolls(UniformGenerator.between(0, 1))

@@ -9,12 +9,10 @@ import com.mojang.brigadier.Command;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import net.minecraft.advancements.Advancement;
+import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.PlayerAdvancements;
-import net.minecraft.server.level.ServerPlayer;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -32,14 +30,14 @@ public class CommandRefresh {
                 TitleManager.setDisplayTitle(player, Title.NULL_TITLE.getID());
                 cap.getObtainedTitles().removeIf(t -> t.getType().equals(Title.AwardType.ADVANCEMENT));
                 var playerAdvancements = player.getAdvancements();
-                Collection<Advancement> allAdvancements = ctx.getSource().getServer().getAdvancements().getAllAdvancements();
+                Collection<AdvancementHolder> allAdvancements = ctx.getSource().getServer().getAdvancements().getAllAdvancements();
                 allAdvancements = allAdvancements.stream()
                         .filter(advancement -> playerAdvancements.getOrStartProgress(advancement).isDone()
-                                && !TitleManager.getTitle(advancement.getId()).isNull())
+                                && !TitleManager.getTitle(advancement.id()).isNull())
                         .collect(Collectors.toCollection(ArrayList::new));
                 allAdvancements.forEach(advancement -> {
-                            TitlesMod.LOG.debug("Re-awarding title for advancement {}", advancement.getId());
-                            cap.add(TitleManager.getTitle(advancement.getId()));
+                            TitlesMod.LOG.debug("Re-awarding title for advancement {}", advancement.id());
+                            cap.add(TitleManager.getTitle(advancement.id()));
                         });
                 ctx.getSource().sendSuccess(() -> Component.literal("Finished refreshing advancement titles!"), true);
                 TitlesNetwork.toPlayer(new PacketSyncTitlesCapability(cap.serializeNBT()), player);

@@ -24,16 +24,14 @@
     }
   },
   "display": {
-    "announce_to_chat": true,
     "description": {
       "translate": "advancement.titles.spelunker.desc"
     },
     "frame": "goal",
-    "hidden": false,
     "icon": {
-      "item": "minecraft:deepslate"
+      "count": 1,
+      "id": "minecraft:deepslate"
     },
-    "show_toast": true,
     "title": {
       "translate": "advancement.titles.spelunker"
     }

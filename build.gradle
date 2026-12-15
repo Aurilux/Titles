@@ -1,27 +1,12 @@
 import groovy.json.JsonSlurper
 import groovy.json.JsonOutput
 
-buildscript {
-    repositories {
-        maven { url = "https://files.minecraftforge.net/maven" }
-        mavenCentral()
-    }
-    dependencies {
-        classpath group: "net.minecraftforge.gradle", name: "ForgeGradle", version: "6.0+", changing: true
-        classpath 'gradle.plugin.com.matthewprenger:CurseGradle:1.4.0'
-    }
-}
-
 plugins {
+    id "idea"
     id "java-library"
-    id "com.modrinth.minotaur" version "2.+"
+    id 'net.minecraftforge.gradle' version '[7.0.3,8)'
+    id "me.modmuss50.mod-publish-plugin" version "2.2.1"
 }
-
-// Normally this would be added to the plugins block above, but since ForgeGradle is constantly changing, and the
-// plugin block requires you to specify a version, this allows gradle to get the most up-to-date version.
-apply plugin: "net.minecraftforge.gradle"
-apply plugin: "com.matthewprenger.cursegradle"
-apply plugin: "idea"
 
 // Exclude folders whenever the idea module updates, such as during a gradle re-import.
 idea {
@@ -29,6 +14,8 @@ idea {
         for (String excludeDirName in [".gradle", ".idea", "build", "media", "run", "out", "logs"]) {
             excludeDirs += file(excludeDirName)
         }
+
+        downloadJavadoc = downloadSources = true
     }
 }
 
@@ -36,14 +23,17 @@ idea {
 
 // Basic mod setup
 group = mod_group
-archivesBaseName = mod_name
+base.archivesName = mod_name
 version = minecraft_version + "-" + mod_version
 
-java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
 // Load in the repositories for mods useful in the dev process. To add or remove mods, just update the repos.json file.
 def repos = new JsonSlurper().parse(file("repos.json"))
 repositories {
+    minecraft.mavenizer(it) // In Kotlin, it = this
+    maven fg.forgeMaven
+    maven fg.minecraftLibsMaven
     mavenCentral()
     maven {
         url "https://cursemaven.com"
@@ -63,34 +53,28 @@ repositories {
 }
 
 dependencies {
-    minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
-
-    repos.each { n, l ->
-        compileOnly fg.deobf(l.lib + ":api")
-        runtimeOnly fg.deobf(l.lib)
-    }
+    implementation minecraft.dependency("net.minecraftforge:forge:${minecraft_version}-${forge_version}")
 }
 
 minecraft {
     mappings channel: "official", version: minecraft_version
-    accessTransformer = file('src/main/resources/META-INF/accesstransformer.cfg')
-    copyIdeResources = true
+    accessTransformer = true
 
     runs {
         configureEach {
-            workingDirectory project.file('run')
+            workingDir = layout.projectDirectory.dir('run')
 
             // Recommended logging data for a userdev environment
             // The markers can be added/remove as needed separated by commas.
             // "SCAN": For mods scan.
             // "REGISTRIES": For firing of registry events.
             // "REGISTRYDUMP": For getting the contents of all registries.
-            property 'forge.logging.markers', 'REGISTRIES'
+            systemProperty 'forge.logging.markers', 'REGISTRIES'
 
             // Recommended logging level for the console
             // You can set various levels here.
             // Please read: https://stackoverflow.com/questions/2031163/when-to-use-the-different-log-levels
-            property 'forge.logging.console.level', 'debug'
+            systemProperty 'forge.logging.console.level', 'debug'
         }
 
         client {
@@ -127,11 +111,15 @@ sourceSets.main.resources {
     srcDirs += 'src/generated/resources'
 }
 
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8' // Use the UTF-8 charset for Java compilation
+}
+
 tasks.named('processResources', ProcessResources).configure {
     var replaceProperties = [
             minecraft_version: minecraft_version, forge_version: forge_version,
             mod_id: mod_id, mod_name: mod_name, mod_version: getVersion(),
-            mod_author: mod_author, mod_desc: mod_desc, mod_url: mod_url, 'issue_url': issue_url, 'update_url': update_url
+            mod_author: mod_author, mod_desc: mod_desc, mod_url: mod_url, issue_url: issue_url, update_url: update_url
     ]
     inputs.properties replaceProperties
     // Exclude datagenerator .cache directory
@@ -156,12 +144,12 @@ tasks.named('jar', Jar).configure {
     }
 }
 
-task srcJar(type: Jar) {
+tasks.register('srcJar', Jar) {
     from(sourceSets.main.java)
     setArchiveClassifier('sources')
 }
 
-task apiJar(type: Jar) {
+tasks.register('apiJar', Jar) {
     // Remove sources from the api jar when MinecraftForge/ForgeGradle#369 is fixed
     from(sourceSets.main.allJava)
     from(sourceSets.main.output)
@@ -173,7 +161,7 @@ artifacts {
     archives srcJar, apiJar
 }
 
-task updateJson {
+tasks.register('updateJson') {
     doLast {
         def updateJsonFile = file('update.json')
         def updateJson = new JsonSlurper().parse(updateJsonFile) as Map
@@ -192,26 +180,26 @@ build.dependsOn updateJson
 
 // Just like the minecraft profile variables above (in the minecraft.runs section), the apiKey should be stored in your
 // 'gradle.properties' file inside your gradle user home.
-curseforge {
-    project {
-        apiKey = findProperty('curse_key') ?: 0
-        id = "${curse_id}"
-        releaseType = "release"
-        changelogType = 'markdown'
-        changelog = file('changelog.txt')
-        addArtifact(srcJar)
-        addArtifact(apiJar)
-        addGameVersion "${minecraft_version}"
-    }
-}
-
-modrinth {
-    token = findProperty('modrinth_token') ?: 0
-    projectId = "${modrinth_id}"
-    versionName = "${archivesBaseName} ${version}";
-    versionNumber = version
-    uploadFile = jar
+publishMods {
     changelog = file('changelog.txt').text
-    additionalFiles = [srcJar, apiJar]
-    gameVersions = ["${minecraft_version}"]
+    version = project.version
+    modLoaders.add("forge")
+    type = STABLE
+    file = jar.archiveFile
+    additionalFiles.from(srcJar.archiveFile, apiJar.archiveFile)
+
+    curseforge {
+        projectId = "${curse_id}"
+        accessToken = providers.gradleProperty("CURSE_TOKEN")
+        minecraftVersions.add("${minecraft_version}")
+        javaVersions.add(JavaVersion.VERSION_21)
+        client = true
+        server = true
+    }
+
+    modrinth {
+        projectId = "${modrinth_id}"
+        accessToken = providers.gradleProperty("MODRINTH_TOKEN")
+        minecraftVersions.add("${minecraft_version}")
+    }
 }

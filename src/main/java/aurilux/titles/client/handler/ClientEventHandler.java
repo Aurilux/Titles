@@ -11,6 +11,7 @@ import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.ClientChatEvent;
 import net.minecraftforge.client.event.ClientChatReceivedEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -26,11 +27,7 @@ import java.util.stream.Collectors;
 @Mod.EventBusSubscriber(modid = TitlesMod.MOD_ID, value = Dist.CLIENT)
 public class ClientEventHandler {
     @SubscribeEvent
-    public static void onClientTick(final TickEvent.ClientTickEvent event) {
-        if (event.phase != TickEvent.Phase.END) {
-            return;
-        }
-
+    public static void onClientTick(final TickEvent.ClientTickEvent.Post event) {
         if (Keybinds.openTitleSelection.consumeClick()) {
             Player player = Minecraft.getInstance().player;
             if (player != null) {
@@ -42,13 +39,15 @@ public class ClientEventHandler {
 
     @SubscribeEvent
     public static void onClientReceivedChat(ClientChatReceivedEvent.System event) {
+        // As of 1.20.6, Forge 50.2.14, ForgeHooksClient.onClientSystemChat doesn't fire the event of which this method
+        // listens, so this method never does anything.
         MutableComponent component = event.getMessage().copy();
         ComponentContents componentContents = component.getContents();
 
         if (componentContents instanceof TranslatableContents translatableContents
                 && translatableContents.getKey().startsWith("chat.type.advancement.")) {
             // I wish there was a more flexible, elegant way to identify the correct subcomponents
-            Component targetPlayerName = ((Component) translatableContents.getArgs()[0]).getSiblings().get(0);
+            Component targetPlayerName = ((Component) translatableContents.getArgs()[0]).getSiblings().getFirst();
             MutableComponent componentArg = (MutableComponent) ((TranslatableContents) ((MutableComponent) translatableContents.getArgs()[1]).getContents()).getArgs()[0];
             String advancementKey = ((TranslatableContents) componentArg.getContents()).getKey();
 
@@ -112,7 +111,7 @@ public class ClientEventHandler {
         }
         else {
             for (String modId : modList) {
-                ResourceLocation testKey = new ResourceLocation(modId + ":" + String.join("/", keyParts));
+                ResourceLocation testKey = ResourceLocation.parse(modId + ":" + String.join("/", keyParts));
                 if (TitleManager.getTitlesOfType(Title.AwardType.ADVANCEMENT).containsKey(testKey)) {
                     titleString = testKey.toString();
                     break;

@@ -7,11 +7,10 @@ import aurilux.titles.common.network.TitlesNetwork;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.event.network.CustomPayloadEvent;
 import net.minecraftforge.fml.DistExecutor;
-import net.minecraftforge.network.NetworkEvent;
 
 import java.util.UUID;
-import java.util.function.Supplier;
 
 public class PacketSyncNickname {
     private final String nickname;
@@ -33,9 +32,9 @@ public class PacketSyncNickname {
         return new PacketSyncNickname(uuid, nick);
     }
 
-    public static void handle(PacketSyncNickname msg, Supplier<NetworkEvent.Context> ctx) {
-        ctx.get().enqueueWork(() -> {
-            if (ctx.get().getDirection().getReceptionSide().isServer()) {
+    public static void handle(PacketSyncNickname msg, CustomPayloadEvent.Context ctx) {
+        ctx.enqueueWork(() -> {
+            if (ctx.isServerSide()) {
                 Player player = ServerOnlyMethods.getPlayerByUUID(msg.playerUUID);
                 TitleManager.setNickname(player, msg.nickname);
                 TitlesNetwork.toAll(new PacketSyncNickname(msg.playerUUID, msg.nickname));
@@ -44,7 +43,7 @@ public class PacketSyncNickname {
                 DistExecutor.safeRunWhenOn(Dist.CLIENT, () -> PacketSyncNickname.Handler.handleClient(msg));
             }
         });
-        ctx.get().setPacketHandled(true);
+        ctx.setPacketHandled(true);
     }
 
     public static class Handler {
