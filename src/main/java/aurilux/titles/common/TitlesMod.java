@@ -15,7 +15,6 @@ import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.capabilities.RegisterCapabilitiesEvent;
 import net.minecraftforge.data.event.GatherDataEvent;
 import net.minecraftforge.event.RegisterCommandsEvent;
-import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.config.ModConfig;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
@@ -32,9 +31,9 @@ public class TitlesMod {
     public static final Logger LOG = LoggerFactory.getLogger(MOD_ID.toUpperCase());
     // public static final Rarity MYTHIC = Rarity.create("MYTHIC", ChatFormatting.GOLD);
 
-    public TitlesMod() {
-        ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, TitlesConfig.COMMON_SPEC);
-        var modBus = FMLJavaModLoadingContext.get().getModEventBus();
+    public TitlesMod(FMLJavaModLoadingContext context) {
+        context.registerConfig(ModConfig.Type.COMMON, TitlesConfig.COMMON_SPEC);
+        var modBus = context.getModEventBus();
         modBus.addListener(this::commonSetup);
         //modBus.addListener(this::clientSetup);
         modBus.addListener(this::gatherData);

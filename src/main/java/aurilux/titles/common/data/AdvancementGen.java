@@ -31,7 +31,7 @@ public class AdvancementGen extends ForgeAdvancementProvider {
         return new DisplayInfo(new ItemStack(icon.asItem()),
                 Component.translatable(domain + name),
                 Component.translatable(domain + name + ".desc"),
-                null, frameType, true, true, false);
+                Optional.empty(), frameType, true, true, false);
     }
 
     private static void titlesAdvancements(HolderLookup.Provider lookup, Consumer<AdvancementHolder> consumer, ExistingFileHelper existingFileHelper) {

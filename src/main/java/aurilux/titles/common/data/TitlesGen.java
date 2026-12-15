@@ -95,7 +95,7 @@ public class TitlesGen extends TitleProvider {
         subfolder = "_minecraft/husbandry/";
         genWithName(builder, subfolder + "breed_an_animal").setPrefix().save(consumer);
         genWithName(builder, subfolder + "fishy_business").setPrefix().save(consumer);
-        genWithName(builder, subfolder + "make_a_sign_glow").setPrefix().save(consumer);
+        genWithName(builder, subfolder + "make_a_sign_glow").save(consumer);
         genWithName(builder, subfolder + "obtain_sniffer_egg").save(consumer);
 
         builder.rarity(Rarity.RARE);

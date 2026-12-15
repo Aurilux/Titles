@@ -6,16 +6,13 @@
     }
   },
   "display": {
-    "announce_to_chat": true,
     "description": {
       "translate": "advancement.titles.frigid.desc"
     },
-    "frame": "task",
-    "hidden": false,
     "icon": {
-      "item": "minecraft:powder_snow_bucket"
+      "count": 1,
+      "id": "minecraft:powder_snow_bucket"
     },
-    "show_toast": true,
     "title": {
       "translate": "advancement.titles.frigid"
     }

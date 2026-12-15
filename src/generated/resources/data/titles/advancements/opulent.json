@@ -6,16 +6,14 @@
     }
   },
   "display": {
-    "announce_to_chat": true,
     "description": {
       "translate": "advancement.titles.opulent.desc"
     },
     "frame": "challenge",
-    "hidden": false,
     "icon": {
-      "item": "minecraft:diamond_block"
+      "count": 1,
+      "id": "minecraft:diamond_block"
     },
-    "show_toast": true,
     "title": {
       "translate": "advancement.titles.opulent"
     }

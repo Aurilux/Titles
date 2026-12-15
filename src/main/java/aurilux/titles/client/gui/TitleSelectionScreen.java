@@ -12,9 +12,7 @@ import aurilux.titles.common.network.TitlesNetwork;
 import aurilux.titles.common.network.messages.PacketSyncDisplayTitle;
 import aurilux.titles.common.network.messages.PacketSyncGenderSetting;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.components.*;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
@@ -30,6 +28,12 @@ import java.util.stream.Collectors;
 @OnlyIn(Dist.CLIENT)
 public class TitleSelectionScreen extends Screen {
     private final ResourceLocation bgTexture = TitlesMod.prefix("textures/gui/title_selection.png");
+    private final WidgetSprites GENDER_BUTTON_SPRITES = new WidgetSprites(
+            TitlesMod.prefix("button_gender_masc"),
+            TitlesMod.prefix("button_gender_fem"),
+            TitlesMod.prefix("button_gender_masc_hovered"),
+            TitlesMod.prefix("button_gender_fem_hovered")
+    );
 
     private final int NUM_COLS = 2;
     private final int NUM_ROWS = 6;
@@ -121,7 +125,8 @@ public class TitleSelectionScreen extends Screen {
                 Component.nullToEmpty(">>"), button -> setPage(maxPages))));
 
         // Gender button
-        addRenderableWidget(new ToggleImageButton(guiLeft + 3, buttonFirstRowStart, 20, buttonHeight, 200, 220, 20, bgTexture, 512, 512, button -> genderToggle((ToggleImageButton) button), temporaryGender));
+        addRenderableWidget(new ToggleImageButton(guiLeft + 3, buttonFirstRowStart, 20, buttonHeight, GENDER_BUTTON_SPRITES,
+                button -> genderToggle((ToggleImageButton) button), temporaryGender));
 
         updateButtons();
     }
@@ -138,11 +143,11 @@ public class TitleSelectionScreen extends Screen {
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
-        // Renders the background tint
-        renderBackground(graphics, mouseX, mouseY, partialTicks);
         graphics.blit(bgTexture, guiLeft, guiTop, 0, 0, xSize, ySize, 512, 512);
         // Renders all the buttons (and the search bar since I added it with 'addButton')
-        super.render(graphics, mouseX, mouseY, partialTicks);
+        for (Renderable renderable : this.renderables) {
+            renderable.render(graphics, mouseX, mouseY, partialTicks);
+        }
 
         // Draw the player's name with their selected title
         Component titledPlayerName = TitleManager.getFormattedDisplayName(temporaryTitle, player, cap, temporaryGender);

@@ -5,9 +5,7 @@
       "conditions": {
         "items": [
           {
-            "items": [
-              "titles:title_fragment"
-            ]
+            "items": "titles:title_fragment"
           }
         ]
       },
@@ -22,14 +20,13 @@
   },
   "requirements": [
     [
-      "has_item",
-      "has_the_recipe"
+      "has_the_recipe",
+      "has_item"
     ]
   ],
   "rewards": {
     "recipes": [
       "titles:fragment_to_paper"
     ]
-  },
-  "sends_telemetry_event": false
+  }
 }
